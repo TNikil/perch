@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #F3F5F9;
+  --color-ink: #101B2D;
+  --color-sapphire: #1D3FA6;
+  --color-sapphire-deep: #152F7E;
+  --color-turmeric: #F0B31A;
+  --color-palm: #1B7F5C;
+  --color-line: #D5DBE6;
+  --color-mist: #E6EAF2;
+  --color-slate: #4F5C74;
+  --font-display: "Bricolage Grotesque Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", system-ui, sans-serif;
+  --font-sans: "Hanken Grotesk Variable", "Noto Sans Sinhala Variable", "Noto Sans Tamil Variable", system-ui, sans-serif;
+}
+
+body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); line-height: 1.55; }
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.015em; }
+:focus-visible { outline: 3px solid var(--color-turmeric); outline-offset: 2px; }
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 bg-sapphire px-5 py-3 font-semibold text-white hover:bg-sapphire-deep disabled:opacity-60; }
+  .btn-turmeric { @apply inline-flex items-center justify-center gap-2 bg-turmeric px-5 py-3 font-semibold text-ink hover:brightness-95; }
+  .btn-ghost { @apply inline-flex items-center justify-center gap-2 border border-ink px-4 py-2 text-sm font-semibold hover:bg-ink hover:text-white; }
+  .field { @apply w-full border border-line bg-white px-3 py-2.5 text-[15px] text-ink placeholder:text-slate/60 focus:border-sapphire; }
+  .label { @apply mb-1 block text-sm font-medium; }
+}
+
+/* Map price pins */
+.pin { background: var(--color-ink); color: #fff; font: 600 12px/1 var(--font-sans); padding: 6px 8px; border-bottom: 3px solid var(--color-turmeric); white-space: nowrap; width: max-content; transform: translate(-50%, -100%); }
+.leaflet-container { font-family: var(--font-sans); }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
