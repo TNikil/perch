@@ -9,6 +9,7 @@ export default function LoginForm({ next }: { next: string }) {
   const [creating, setCreating] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPw, setShowPw] = useState(false);
   const [sent, setSent] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -56,8 +57,12 @@ export default function LoginForm({ next }: { next: string }) {
           <input id="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="field" /></div>
         {mode === 'password' && (
           <div><label className="label" htmlFor="password">Password</label>
-            <input id="password" type="password" required minLength={6} autoComplete={creating ? 'new-password' : 'current-password'}
-              value={password} onChange={(e) => setPassword(e.target.value)} className="field" /></div>
+            <div className="relative">
+              <input id="password" type={showPw ? 'text' : 'password'} required minLength={6} autoComplete={creating ? 'new-password' : 'current-password'}
+                value={password} onChange={(e) => setPassword(e.target.value)} className="field !pr-16" />
+              <button type="button" onClick={() => setShowPw(!showPw)} aria-pressed={showPw} aria-label={showPw ? 'Hide password' : 'Show password'}
+                className="absolute inset-y-0 right-0 px-3 text-sm font-semibold text-sapphire hover:underline">{showPw ? 'Hide' : 'Show'}</button>
+            </div></div>
         )}
         <button className="btn" disabled={busy}>
           {mode === 'link' ? 'Email me a sign-in link' : creating ? 'Create account' : 'Sign in'}
