@@ -9,6 +9,13 @@ import { CATEGORIES, DISTRICTS } from '@/lib/constants';
 
 const YEAR = 60 * 60 * 24 * 365;
 
+/** Sri Lankan mobile to international digits, e.g. 0771234567 -> 94771234567. Returns null if it does not look valid. */
+function normalizeWhatsApp(raw: string): string | null {
+  let d = raw.replace(/\D/g, '');
+  if (d.startsWith('0')) d = '94' + d.slice(1);
+  return /^\d{11,13}$/.test(d) ? d : null;
+}
+
 export async function setLocale(fd: FormData) {
   const v = String(fd.get('locale'));
   (await cookies()).set('locale', v === 'si' || v === 'ta' ? v : 'en', { path: '/', maxAge: YEAR });
@@ -57,7 +64,7 @@ export interface PostInput {
   id: string; listing_type: 'sale' | 'rent'; category: string; rent_term: string | null;
   title: string; description: string; price: number; district: string; city: string; address: string;
   lat: number | null; lng: number | null; bedrooms: number | null; bathrooms: number | null;
-  land_perches: number | null; floor_sqft: number | null; images: string[];
+  land_perches: number | null; floor_sqft: number | null; contact_whatsapp: string; images: string[];
 }
 
 export async function createProperty(i: PostInput): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
@@ -76,7 +83,7 @@ export async function createProperty(i: PostInput): Promise<{ ok: true; id: stri
     id: i.id, owner_id: user.id, title: i.title.trim(), description: i.description.trim() || null,
     listing_type: i.listing_type, category: i.category, rent_term: i.listing_type === 'rent' ? (i.rent_term === 'short' ? 'short' : 'long') : null,
     price: i.price, district: i.district, city: i.city.trim() || null, address: i.address.trim() || null,
-    lat: i.lat, lng: i.lng, bedrooms: i.bedrooms, bathrooms: i.bathrooms, land_perches: i.land_perches, floor_sqft: i.floor_sqft,
+    contact_whatsapp: normalizeWhatsApp(i.contact_whatsapp ?? ''), lat: i.lat, lng: i.lng, bedrooms: i.bedrooms, bathrooms: i.bathrooms, land_perches: i.land_perches, floor_sqft: i.floor_sqft,
   });
   if (error) return { ok: false, error: 'We could not save your listing. Check the fields and try again.' };
   await sb.from('property_images').insert(images.map((url, position) => ({ property_id: i.id, url, position })));
@@ -95,7 +102,11 @@ export async function adminAction(fd: FormData) {
   const patch = OPS[String(fd.get('op'))];
   if (!patch) return;
   const sb = await createClient();
-  await sb.from('properties').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', String(fd.get('id')));
+  const { data, error } = await sb.from('properties').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', String(fd.get('id'))).select('id');
+  if (error || !data?.length) {
+    const msg = error?.message ?? 'No rows were updated. Run supabase/phase2.sql in the Supabase SQL Editor.';
+    redirect(`/admin?error=${encodeURIComponent(msg)}`);
+  }
   revalidatePath('/admin');
   revalidatePath('/');
   revalidatePath('/search');

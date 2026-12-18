@@ -5,15 +5,7 @@ import { createClient } from '@/lib/supabase/client';
 import { createProperty } from '@/app/actions';
 import { CATEGORIES, DISTRICTS, COLOMBO, districtById } from '@/lib/constants';
 import MapPicker from './MapPickerLoader';
-
-async function compress(file: File): Promise<Blob> {
-  const bmp = await createImageBitmap(file);
-  const s = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
-  const c = document.createElement('canvas');
-  c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
-  c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
-  return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('Could not process a photo.'))), 'image/jpeg', 0.82));
-}
+import { compress } from '@/lib/image';
 
 export default function PostForm({ userId }: { userId: string }) {
   const [listing, setListing] = useState<'sale' | 'rent'>('sale');
@@ -56,7 +48,7 @@ export default function PostForm({ userId }: { userId: string }) {
         id, listing_type: listing, category, rent_term: listing === 'rent' ? s('rent_term') || 'long' : null,
         title: s('title'), description: s('description'), price: n('price') ?? 0, district, city: s('city'), address: s('address'),
         lat: pin?.lat ?? null, lng: pin?.lng ?? null, bedrooms: n('bedrooms'), bathrooms: n('bathrooms'),
-        land_perches: n('land_perches'), floor_sqft: n('floor_sqft'), images: urls,
+        land_perches: n('land_perches'), floor_sqft: n('floor_sqft'), contact_whatsapp: s('contact_whatsapp'), images: urls,
       });
       if (!res.ok) throw new Error(res.error);
       setDone(true);
@@ -107,6 +99,9 @@ export default function PostForm({ userId }: { userId: string }) {
       </div>
       <div><label className="label" htmlFor="address">Street address (shown only to people you reply to)</label>
         <input id="address" name="address" className="field" /></div>
+
+      <div><label className="label" htmlFor="contact_whatsapp">WhatsApp number (optional, shown on your listing)</label>
+        <input id="contact_whatsapp" name="contact_whatsapp" type="tel" inputMode="tel" className="field" placeholder="077 123 4567" /></div>
 
       <div className="grid gap-4 md:grid-cols-4">
         {building && <>

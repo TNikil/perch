@@ -11,6 +11,11 @@ import { tr, type Key } from '@/lib/dict';
 import { money, dateLabel } from '@/lib/format';
 import { SQFT_PER_SQM } from '@/lib/constants';
 import { toggleSave } from '@/app/actions';
+import { startConversation } from '@/app/actions2';
+import { isOwnerVerified } from '@/lib/phase2';
+import { hasSupabase } from '@/lib/supabase/env';
+import ViewingForm from '@/components/ViewingForm';
+import ReportForm from '@/components/ReportForm';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const p = await getProperty((await params).id);
@@ -24,6 +29,10 @@ export default async function PropertyPage({ params }: { params: Promise<{ id: s
   const [locale, cur, { user }] = await Promise.all([getLocale(), getCurrency(), getSession()]);
   const t = (k: Key) => tr(locale, k);
   const saved = (await getSavedIds(user?.id)).has(p.id);
+  const ownerVerified = await isOwnerVerified(p.owner_id);
+  const isOwner = Boolean(user && user.id === p.owner_id);
+  const live = hasSupabase && p.status === 'approved';
+  const wa = p.contact_whatsapp ? `https://wa.me/${p.contact_whatsapp}?text=${encodeURIComponent(`Hi, I am interested in "${p.title}" on Perch.`)}` : null;
   const isLand = p.category === 'land' || p.category === 'agricultural';
   const unit = p.listing_type === 'rent' ? (p.rent_term === 'short' ? t('per_night') : t('per_month')) : null;
   const place = [p.city, p.district].filter(Boolean).join(', ');
@@ -50,6 +59,7 @@ export default async function PropertyPage({ params }: { params: Promise<{ id: s
             <div className="mb-2 flex gap-2">
               {p.featured && <span className="bg-turmeric px-2 py-1 text-xs font-bold">{t('featured')}</span>}
               {p.verified && <span className="bg-palm px-2 py-1 text-xs font-bold text-white">{t('verified')}</span>}
+              {ownerVerified && <span className="border border-palm px-2 py-1 text-xs font-bold text-palm">ID-verified owner</span>}
             </div>
             <h1 className="text-3xl font-extrabold leading-tight">{p.title}</h1>
             <p className="mt-1 text-slate">{place}</p>
@@ -85,6 +95,24 @@ export default async function PropertyPage({ params }: { params: Promise<{ id: s
           <input type="hidden" name="property_id" value={p.id} />
           <button className="btn-ghost w-full !py-3" aria-pressed={saved}>{saved ? `✓ ${t('unsave')}` : t('save')}</button>
         </form>
+        {live && !isOwner && (
+          <div className="mt-3 grid gap-3">
+            {user ? (
+              <form action={startConversation}><input type="hidden" name="property_id" value={p.id} /><button className="btn w-full !py-3">Message the owner</button></form>
+            ) : (
+              <Link href={`/login?next=/property/${p.id}`} className="btn w-full !py-3">Sign in to message the owner</Link>
+            )}
+            {wa && <a href={wa} target="_blank" rel="noreferrer" className="btn-ghost w-full !py-3">Chat on WhatsApp</a>}
+            <div className="border border-line bg-white p-5">
+              <h2 className="mb-3 text-xl font-bold">Book a viewing</h2>
+              {user ? <ViewingForm propertyId={p.id} /> : <Link href={`/login?next=/property/${p.id}`} className="font-semibold text-sapphire underline">Sign in to request a viewing</Link>}
+            </div>
+            <details className="text-sm">
+              <summary className="cursor-pointer font-semibold text-slate underline underline-offset-2">Report this listing</summary>
+              {user ? <ReportForm propertyId={p.id} /> : <Link href={`/login?next=/property/${p.id}`} className="mt-2 block font-semibold text-sapphire underline">Sign in to report</Link>}
+            </details>
+          </div>
+        )}
       </aside>
     </div>
   );

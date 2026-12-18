@@ -6,6 +6,7 @@ export async function getSession() {
   const sb = await createClient();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return { user: null, role: null as string | null };
-  const { data: p } = await sb.from('profiles').select('role').eq('id', user.id).maybeSingle();
+  const { data: p, error } = await sb.from('profiles').select('role').eq('id', user.id).maybeSingle();
+  if (error) console.error('profiles read failed:', error.message);
   return { user, role: (p?.role ?? 'user') as string };
 }

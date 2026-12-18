@@ -2,12 +2,14 @@ import Link from 'next/link';
 import { getLocale, getCurrency } from '@/lib/prefs';
 import { getSession } from '@/lib/auth';
 import { tr } from '@/lib/dict';
+import { getUnread } from '@/lib/phase2';
 import { setLocale, setCurrency, signOut } from '@/app/actions';
 
 const LOCALES = [{ code: 'en', label: 'EN' }, { code: 'si', label: 'සිං' }, { code: 'ta', label: 'த' }];
 
 export default async function Header() {
   const [locale, cur, { user, role }] = await Promise.all([getLocale(), getCurrency(), getSession()]);
+  const unread = user ? await getUnread(user.id) : 0;
   const t = (k: Parameters<typeof tr>[1]) => tr(locale, k);
   const seg = 'px-2.5 py-1 text-sm font-semibold';
   return (
@@ -37,6 +39,7 @@ export default async function Header() {
           </form>
           {user ? (
             <div className="flex items-center gap-4 text-sm font-medium">
+              <Link href="/messages" className="hover:text-sapphire">Messages{unread > 0 && <span className="ml-1 bg-turmeric px-1.5 text-xs font-bold text-ink">{unread}</span>}</Link>
               <Link href="/saved" className="hover:text-sapphire">{t('saved')}</Link>
               <Link href="/listings" className="hidden hover:text-sapphire sm:inline">{t('my_listings')}</Link>
               {role === 'admin' && <Link href="/admin" className="hover:text-sapphire">Admin</Link>}

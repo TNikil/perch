@@ -7,7 +7,7 @@ export interface Property {
   price: number; district: string; city: string | null; address: string | null;
   lat: number | null; lng: number | null;
   bedrooms: number | null; bathrooms: number | null; land_perches: number | null; floor_sqft: number | null;
-  status: Status; featured: boolean; verified: boolean; created_at: string; images: string[];
+  contact_whatsapp: string | null; status: Status; featured: boolean; verified: boolean; created_at: string; images: string[];
 }
 export interface Filters {
   type?: ListingType; category?: string; district?: string; min?: number; max?: number; beds?: number; q?: string;

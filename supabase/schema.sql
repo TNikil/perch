@@ -116,6 +116,15 @@ create policy "inquiries: read as owner, sender or admin" on public.inquiries fo
 
 create policy "saved: manage own" on public.saved_properties for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 
+-- API permissions (newer Supabase projects do not grant these automatically) --
+grant usage on schema public to anon, authenticated;
+grant select on public.properties, public.property_images to anon, authenticated;
+grant insert, update, delete on public.properties, public.property_images to authenticated;
+grant select, update on public.profiles to authenticated;
+grant insert on public.inquiries to anon, authenticated;
+grant select on public.inquiries to authenticated;
+grant select, insert, delete on public.saved_properties to authenticated;
+
 -- Photo storage ----------------------------------------------------------
 insert into storage.buckets (id, name, public) values ('property-images', 'property-images', true) on conflict (id) do nothing;
 

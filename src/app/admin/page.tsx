@@ -7,6 +7,7 @@ import { hasSupabase } from '@/lib/supabase/env';
 import { normalize } from '@/lib/data';
 import { money, dateLabel } from '@/lib/format';
 import { adminAction } from '@/app/actions';
+import AdminNav from '@/components/AdminNav';
 
 export const metadata: Metadata = { title: 'Admin' };
 const STATUSES = ['pending', 'approved', 'rejected'] as const;
@@ -20,13 +21,14 @@ function Op({ id, op, children, danger }: { id: string; op: string; children: Re
   );
 }
 
-export default async function Admin({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+export default async function Admin({ searchParams }: { searchParams: Promise<{ status?: string; error?: string }> }) {
   if (!hasSupabase) redirect('/');
   const { user, role } = await getSession();
   if (!user) redirect('/login?next=/admin');
   if (role !== 'admin') return <div className="mx-auto max-w-xl px-4 py-16"><h1 className="mb-3 text-3xl font-extrabold">Admin only</h1><p>This account does not have admin access. Ask the site owner to grant it.</p></div>;
 
-  const wanted = (await searchParams).status ?? '';
+  const sp = await searchParams;
+  const wanted = sp.status ?? '';
   const status = (STATUSES as readonly string[]).includes(wanted) ? wanted : 'pending';
   const sb = await createClient();
   const counts = await Promise.all(STATUSES.map(async (s) => (await sb.from('properties').select('*', { count: 'exact', head: true }).eq('status', s)).count ?? 0));
@@ -37,6 +39,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <h1 className="text-3xl font-extrabold">Admin</h1>
+      <AdminNav active="listings" />
+      {sp.error && <p role="alert" className="mt-4 border-l-4 border-red-700 bg-white p-3 text-sm font-medium text-red-700">Could not update: {sp.error}</p>}
       <nav className="mt-6 flex gap-6 border-b border-line" aria-label="Listing status">
         {STATUSES.map((s, i) => (
           <Link key={s} href={`/admin?status=${s}`} className={`-mb-px border-b-4 pb-2 font-display text-lg font-bold capitalize ${status === s ? 'border-turmeric' : 'border-transparent text-slate hover:text-ink'}`}>{s} ({counts[i]})</Link>

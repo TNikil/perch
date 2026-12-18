@@ -3,7 +3,7 @@ import type { Property } from './types';
 type Seed = Partial<Property> & Pick<Property, 'id' | 'title' | 'listing_type' | 'category' | 'price' | 'district'>;
 const mk = (p: Seed): Property => ({
   owner_id: null, description: null, rent_term: null, city: null, address: null, lat: null, lng: null,
-  bedrooms: null, bathrooms: null, land_perches: null, floor_sqft: null, status: 'approved',
+  bedrooms: null, bathrooms: null, land_perches: null, floor_sqft: null, contact_whatsapp: null, status: 'approved',
   featured: false, verified: false, created_at: '2026-12-01T00:00:00Z', images: [], ...p,
 });
 
