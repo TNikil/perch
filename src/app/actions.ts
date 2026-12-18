@@ -98,9 +98,9 @@ const OPS: Record<string, Record<string, unknown>> = {
 
 export async function adminAction(fd: FormData) {
   const { user, role } = await getSession();
-  if (!user || role !== 'admin') return;
+  if (!user || role !== 'admin') redirect('/admin?error=' + encodeURIComponent('Your session has no admin role. Sign out and in again.'));
   const patch = OPS[String(fd.get('op'))];
-  if (!patch) return;
+  if (!patch) redirect('/admin?error=' + encodeURIComponent('The button did not send an action. Hard refresh and try again.'));
   const sb = await createClient();
   const { data, error } = await sb.from('properties').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', String(fd.get('id'))).select('id');
   if (error || !data?.length) {

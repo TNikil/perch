@@ -16,7 +16,8 @@ function Op({ id, op, children, danger }: { id: string; op: string; children: Re
   return (
     <form action={adminAction}>
       <input type="hidden" name="id" value={id} />
-      <button name="op" value={op} className={`border px-3 py-1.5 text-sm font-semibold ${danger ? 'border-red-700 text-red-700 hover:bg-red-700 hover:text-white' : 'border-ink hover:bg-ink hover:text-white'}`}>{children}</button>
+      <input type="hidden" name="op" value={op} />
+      <button className={`border px-3 py-1.5 text-sm font-semibold ${danger ? 'border-red-700 text-red-700 hover:bg-red-700 hover:text-white' : 'border-ink hover:bg-ink hover:text-white'}`}>{children}</button>
     </form>
   );
 }

@@ -38,11 +38,12 @@ export default async function Verification() {
                 {r.selfieUrl && <a href={r.selfieUrl} target="_blank" rel="noreferrer" className="text-sapphire underline">Open selfie</a>}
               </p>
             </div>
-            <form action={adminReview} className="flex gap-2">
-              <input type="hidden" name="id" value={r.id} />
-              <button name="op" value="approve" className="border border-ink px-3 py-1.5 text-sm font-semibold hover:bg-ink hover:text-white">Approve</button>
-              <button name="op" value="reject" className="border border-red-700 px-3 py-1.5 text-sm font-semibold text-red-700 hover:bg-red-700 hover:text-white">Reject</button>
-            </form>
+            <div className="flex gap-2">
+              <form action={adminReview}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="op" value="approve" />
+                <button className="border border-ink px-3 py-1.5 text-sm font-semibold hover:bg-ink hover:text-white">Approve</button></form>
+              <form action={adminReview}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="op" value="reject" />
+                <button className="border border-red-700 px-3 py-1.5 text-sm font-semibold text-red-700 hover:bg-red-700 hover:text-white">Reject</button></form>
+            </div>
           </div>
         ))}
       </div>

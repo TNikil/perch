@@ -25,18 +25,18 @@ export default async function Header() {
           <Link href="/post" className="hover:text-sapphire">{t('post')}</Link>
         </nav>
         <div className="ml-auto flex items-center gap-3">
-          <form action={setLocale} className="flex border border-line" aria-label="Language">
+          <div className="flex border border-line" role="group" aria-label="Language">
             {LOCALES.map((l) => (
-              <button key={l.code} name="locale" value={l.code} aria-pressed={locale === l.code}
-                className={`${seg} ${locale === l.code ? 'bg-ink text-white' : 'hover:bg-mist'}`}>{l.label}</button>
+              <form key={l.code} action={setLocale}><input type="hidden" name="locale" value={l.code} />
+                <button aria-pressed={locale === l.code} className={`${seg} ${locale === l.code ? 'bg-ink text-white' : 'hover:bg-mist'}`}>{l.label}</button></form>
             ))}
-          </form>
-          <form action={setCurrency} className="hidden border border-line sm:flex" aria-label="Currency">
+          </div>
+          <div className="hidden border border-line sm:flex" role="group" aria-label="Currency">
             {(['LKR', 'USD'] as const).map((c) => (
-              <button key={c} name="currency" value={c} aria-pressed={cur === c}
-                className={`${seg} ${cur === c ? 'bg-ink text-white' : 'hover:bg-mist'}`}>{c}</button>
+              <form key={c} action={setCurrency}><input type="hidden" name="currency" value={c} />
+                <button aria-pressed={cur === c} className={`${seg} ${cur === c ? 'bg-ink text-white' : 'hover:bg-mist'}`}>{c}</button></form>
             ))}
-          </form>
+          </div>
           {user ? (
             <div className="flex items-center gap-4 text-sm font-medium">
               <Link href="/messages" className="hover:text-sapphire">Messages{unread > 0 && <span className="ml-1 bg-turmeric px-1.5 text-xs font-bold text-ink">{unread}</span>}</Link>

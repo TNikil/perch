@@ -10,7 +10,7 @@ import { updateViewing } from '@/app/actions2';
 export const metadata: Metadata = { title: 'Viewings' };
 
 function Op({ id, op, children }: { id: string; op: string; children: React.ReactNode }) {
-  return <form action={updateViewing}><input type="hidden" name="id" value={id} /><button name="op" value={op} className="border border-ink px-3 py-1.5 text-sm font-semibold hover:bg-ink hover:text-white">{children}</button></form>;
+  return <form action={updateViewing}><input type="hidden" name="id" value={id} /><input type="hidden" name="op" value={op} /><button className="border border-ink px-3 py-1.5 text-sm font-semibold hover:bg-ink hover:text-white">{children}</button></form>;
 }
 const chip = (s: string) => `inline-block border px-2 py-0.5 text-xs font-semibold capitalize ${s === 'confirmed' ? 'border-palm text-palm' : s === 'requested' ? 'border-turmeric' : 'border-line text-slate'}`;
 

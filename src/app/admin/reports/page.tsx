@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: 'Admin: reports' };
 const REASON: Record<string, string> = { scam: 'Looks like a scam', duplicate: 'Duplicate', wrong_info: 'Wrong details', already_sold: 'Already sold or rented', other: 'Other' };
 
 function Op({ id, op, children, danger }: { id: string; op: string; children: React.ReactNode; danger?: boolean }) {
-  return <form action={adminReport}><input type="hidden" name="id" value={id} /><button name="op" value={op} className={`border px-3 py-1.5 text-sm font-semibold ${danger ? 'border-red-700 text-red-700 hover:bg-red-700 hover:text-white' : 'border-ink hover:bg-ink hover:text-white'}`}>{children}</button></form>;
+  return <form action={adminReport}><input type="hidden" name="id" value={id} /><input type="hidden" name="op" value={op} /><button className={`border px-3 py-1.5 text-sm font-semibold ${danger ? 'border-red-700 text-red-700 hover:bg-red-700 hover:text-white' : 'border-ink hover:bg-ink hover:text-white'}`}>{children}</button></form>;
 }
 
 export default async function Reports() {
